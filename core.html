@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="User facing API for solvedrive">
+
+<title>core – solvedrive</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-f803fa4e565d46961d2a1845e6c2e3f5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="core – solvedrive">
+<meta property="og:description" content="User facing API for solvedrive">
+<meta property="og:site_name" content="solvedrive">
+<meta name="twitter:title" content="core – solvedrive">
+<meta name="twitter:description" content="User facing API for solvedrive">
+<meta name="twitter:card" content="summary">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">solvedrive</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+</div>
+          <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./core.html">core</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">solvedrive</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./core.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">core</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#imports" id="toc-imports" class="nav-link active" data-scroll-target="#imports">Imports</a>
+  <ul class="collapse">
+  <li><a href="#files" id="toc-files" class="nav-link" data-scroll-target="#files">Files</a></li>
+  <li><a href="#uploading" id="toc-uploading" class="nav-link" data-scroll-target="#uploading">Uploading</a></li>
+  <li><a href="#content" id="toc-content" class="nav-link" data-scroll-target="#content">Content</a></li>
+  <li><a href="#folders" id="toc-folders" class="nav-link" data-scroll-target="#folders">Folders</a></li>
+  <li><a href="#drives" id="toc-drives" class="nav-link" data-scroll-target="#drives">Drives</a></li>
+  <li><a href="#organizing" id="toc-organizing" class="nav-link" data-scroll-target="#organizing">Organizing</a></li>
+  <li><a href="#trash-and-deleting" id="toc-trash-and-deleting" class="nav-link" data-scroll-target="#trash-and-deleting">Trash and deleting</a></li>
+  <li><a href="#batch-operations" id="toc-batch-operations" class="nav-link" data-scroll-target="#batch-operations">Batch operations</a></li>
+  <li><a href="#sharing" id="toc-sharing" class="nav-link" data-scroll-target="#sharing">Sharing</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/answerDotAI/solvedrive/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="core.html.md"><i class="bi bi-file-code"></i>Markdown</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">core</h1>
+</div>
+
+<div>
+  <div class="description">
+    User facing API for solvedrive
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! -->
+<section id="imports" class="level2">
+<h2 class="anchored" data-anchor-id="imports">Imports</h2>
+<div id="d6ca30be" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.891625+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.892042+00:00&quot;,&quot;total&quot;:0.00041837000000555236}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> asyncio</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Google Drive’s API is a single REST API organized around one central resource type: the <strong>file</strong>. Everything in Drive is a file: documents, images, even folders (a folder is a file with a special <code>mimeType</code>). Files are searched with Drive’s own <a href="https://developers.google.com/workspace/drive/api/guides/search-files">query syntax</a> (<code>name contains 'report'</code>, <code>mimeType='application/pdf'</code>, <code>'&lt;folder-id&gt;' in parents</code>), and the server returns <strong>partial resources</strong>. Unless you ask for specific <code>fields</code>, you get only <code>id</code>, <code>name</code>, <code>mimeType</code> and <code>kind</code> back.</p>
+<p>A file’s <em>content</em> comes in two flavors: regular binary blobs (downloaded as-is), and Google-native files (Docs, Sheets, Slides) which have no bytes of their own and must be <em>exported</em> to a regular format.</p>
+<div id="707dc174" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.892706+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.959174+00:00&quot;,&quot;total&quot;:0.06647386699999913}}" data-execution_count="4">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L20" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="gdrive" class="level3">
+<h3 class="anchored" data-anchor-id="gdrive">GDrive</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> GDrive(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    creds</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Inherit from this to have all attr accesses in <code>self._xtra</code> passed down to <code>self.default</code></em></p>
+</section>
+</div>
+<div id="06f9fcc0" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>creds <span class="op">=</span> <span class="cf">await</span> oauth_creds(account<span class="op">=</span><span class="st">'nc@answer.ai'</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>gd <span class="op">=</span> GDrive(creds)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>about <span class="op">=</span> <span class="cf">await</span> gd.about()</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>me <span class="op">=</span> about.email</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>me</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>'nc@answer.ai'</code></pre>
+</div>
+</div>
+<section id="files" class="level3">
+<h3 class="anchored" data-anchor-id="files">Files</h3>
+<p>A file is Drive’s central noun. <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a> wraps the API’s file resource, fetching our default <code>FIELDS</code> so the useful attributes (<code>name</code>, <code>mimeType</code>, <code>size</code>, <code>parents</code>, <code>trashed</code>, <code>webViewLink</code>) are always on hand. Anything else can be requested via <code>fields=</code>. <a href="https://answerDotAI.github.io/solvedrive/core.html#folder"><code>Folder</code></a> is a <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a> whose <code>mimeType</code> marks it as a folder, and <a href="https://answerDotAI.github.io/solvedrive/core.html#_mk_file"><code>_mk_file</code></a> picks the right class.</p>
+<div id="612f0b30" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.960915+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.962767+00:00&quot;,&quot;total&quot;:0.0018533629999950563}}" data-execution_count="6">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L66" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="folder" class="level3">
+<h3 class="anchored" data-anchor-id="folder">Folder</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> Folder(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    client, d</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em><code>dict</code> subclass that also provides access to keys as attrs, and has a pretty markdown repr</em></p>
+</section>
+</div>
+<div id="6bcbff5c" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.962873+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.964352+00:00&quot;,&quot;total&quot;:0.0014792999999997392}}" data-execution_count="7">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L46" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file" class="level3">
+<h3 class="anchored" data-anchor-id="file">File</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> File(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    client, d</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em><code>dict</code> subclass that also provides access to keys as attrs, and has a pretty markdown repr</em></p>
+</section>
+</div>
+<div id="11a63699" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.964395+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.965842+00:00&quot;,&quot;total&quot;:0.0014474119999903223}}" data-execution_count="8">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L32" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="hsize" class="level3">
+<h3 class="anchored" data-anchor-id="hsize">hsize</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hsize(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    n</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Human-readable byte size</em></p>
+</section>
+</div>
+</section>
+<section id="uploading" class="level3">
+<h3 class="anchored" data-anchor-id="uploading">Uploading</h3>
+<p>Uploads go through <code>files.upload</code>, the twin fastgws generates for <code>files.create</code> from Drive’s <code>mediaUpload</code> declaration. It runs Google’s resumable protocol: one request registers the metadata and returns a session URI, a second sends the content to it. The content is read into memory and sent in one request, so a very large file is bounded by available memory rather than by Drive’s 5 TB limit. A failed content transfer starts the upload over. The content type comes from <code>mime=</code>, else fastspec guesses it from the path or, for <code>data=</code>, from <code>name</code>.</p>
+<div id="ca871806" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.966475+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.968348+00:00&quot;,&quot;total&quot;:0.0018806539999900451}}" data-execution_count="10">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L76" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="gdrive.upload" class="level3">
+<h3 class="anchored" data-anchor-id="gdrive.upload">GDrive.upload</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> upload(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    path<span class="op">=</span><span class="va">None</span>, <span class="co"># File to upload</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="va">None</span>, <span class="co"># Name in Drive (defaults to `path`'s name)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span><span class="va">None</span>, <span class="co"># Content bytes, as an alternative to `path`</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    mime<span class="op">=</span><span class="va">None</span>, <span class="co"># Content type (guessed from `path` or `name` if not given)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    folder<span class="op">=</span><span class="va">None</span>, <span class="co"># Destination `Folder` or folder id (default: My Drive root)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Upload a file to Drive, returning the new <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a></em></p>
+</section>
+</div>
+<div id="004ffb55" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="cf">await</span> gd.upload(data<span class="op">=</span><span class="st">b'hello from solvedrive!'</span>, name<span class="op">=</span><span class="st">'solvedrive_test.txt'</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>test_eq(f.name, <span class="st">'solvedrive_test.txt'</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>test_eq(f.mimeType, <span class="st">'text/plain'</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>f</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p>File(1YO_shGC2OUphCA9TZ9hvKVTZEpOXIHIo: <a href="https://drive.google.com/file/d/1YO_shGC2OUphCA9TZ9hvKVTZEpOXIHIo/view?usp=drivesdk" target="_blank">solvedrive_test.txt</a> (text/plain, 22B) 2026-07-28T20:47:43.155Z)</p>
+</div>
+</div>
+<p><a href="https://answerDotAI.github.io/solvedrive/core.html#files"><code>Files</code></a> is a collection of <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a>s with a table repr, and <code>search_files</code> runs a Drive query, returning results with our default <code>FIELDS</code> already populated (one request, no follow-up fetches needed). It searches every drive you can see; scoping to one drive comes in the Drives section.</p>
+<div id="b00e5a65" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.969417+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.971649+00:00&quot;,&quot;total&quot;:0.002234728000004793}}" data-execution_count="12">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L104" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="gdrive.search_files" class="level3">
+<h3 class="anchored" data-anchor-id="gdrive.search_files">GDrive.search_files</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> search_files(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    q<span class="op">=</span><span class="va">None</span>, max_results:<span class="bu">int</span><span class="op">=</span><span class="dv">20</span>, fields:<span class="bu">str</span><span class="op">=</span><span class="st">'id,name,mimeType,size,modifiedTime,parents,trashed,webViewLink'</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>kwargs</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Search every drive you can see: My Drive, files shared with you, and all shared drives</em></p>
+</section>
+</div>
+<div id="1b45e8ee" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.971725+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.973506+00:00&quot;,&quot;total&quot;:0.00178357900000492}}" data-execution_count="13">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L100" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="files-1" class="level3">
+<h3 class="anchored" data-anchor-id="files-1">Files</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> Files(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    items<span class="op">=</span><span class="va">None</span>, <span class="co"># Initial item, iterable, or `None` (empty `L`); strings, bytes, dicts, arrays, and tensors stay single items unless `use_list=True`</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>rest, <span class="co"># Additional positional items, e.g. `L(1, 2, 3)`</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    use_list:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>, <span class="co"># `True` forces `list(items)`; `False` wraps scalars/strings/dicts as 1 item; `None` keeps array/DataFrame in place</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    match<span class="op">=</span><span class="va">None</span>, <span class="co"># Replicate a 1-item `L` to `len(match)`, or assert lengths match</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Behaves like a list of <code>items</code> but can also index with list of indices or masks</em></p>
+</section>
+</div>
+<p>Search takes Drive’s <a href="https://developers.google.com/workspace/drive/api/guides/search-files">query syntax</a> directly: <code>name contains 'report'</code>, <code>fullText contains 'quarterly'</code>, <code>mimeType='application/pdf'</code>, <code>modifiedTime &gt; '2026-01-01'</code>, <code>starred=true</code>, combined with <code>and</code>/<code>or</code>/<code>not</code>. Trashed files match too unless you exclude them with <code>trashed=false</code>.</p>
+<div id="efa1496a" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="cf">await</span> gd.search_files(<span class="st">"name = 'solvedrive_test.txt' and trashed=false"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>id</th>
+<th>name</th>
+<th>type</th>
+<th>size</th>
+<th>modified</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1YO_shGC2OUphCA9TZ9hvKVTZEpOXIHIo</td>
+<td><a href="https://drive.google.com/file/d/1YO_shGC2OUphCA9TZ9hvKVTZEpOXIHIo/view?usp=drivesdk" target="_blank">solvedrive_test.txt</a></td>
+<td>text/plain</td>
+<td>22B</td>
+<td>2026-07-28</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="content" class="level3">
+<h3 class="anchored" data-anchor-id="content">Content</h3>
+<p><code>download</code> returns a file’s bytes, dispatching on the file’s type so you don’t have to: regular files download as-is, while Google-native files (which have no bytes of their own) are <em>exported</em>. A Doc becomes a docx, a Sheet an xlsx, a Slides deck a pptx. Pass <code>mime</code> to export to a different format (Google’s <a href="https://developers.google.com/workspace/drive/api/guides/ref-export-formats">export table</a> lists what’s supported); it’s an error on a regular file, which isn’t converted. Note exports are capped at 10MB by the API.</p>
+<div id="6bae8c4e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.974426+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.976290+00:00&quot;,&quot;total&quot;:0.0018662129999995614}}" data-execution_count="15">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L117" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.download" class="level3">
+<h3 class="anchored" data-anchor-id="file.download">File.download</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> download(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    save<span class="op">=</span><span class="va">None</span>, <span class="co"># Optional path to also write the bytes to (a directory uses the file's name)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    mime<span class="op">=</span><span class="va">None</span>, <span class="co"># Export format for Google-native files</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>File content as bytes; Google-native files are exported (docx/xlsx/pptx by default)</em></p>
+</section>
+</div>
+<div id="bd2da9de" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="cf">await</span> f.download(), <span class="st">b'hello from solvedrive!'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Google-native files can be created through <code>files.create</code> with the native <code>mimeType</code> (no upload needed, since there are no bytes). Exporting one gives a regular file in the requested format: docx and friends are zip containers, so the bytes start with <code>PK</code>.</p>
+<div id="b24da845" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>doc <span class="op">=</span> _mk_file(gd, <span class="cf">await</span> gd.files.create(name<span class="op">=</span><span class="st">'solvedrive test doc'</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    mime_type<span class="op">=</span><span class="st">'application/vnd.google-apps.document'</span>, fields<span class="op">=</span>FIELDS))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>docx <span class="op">=</span> <span class="cf">await</span> doc.download()</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>test_eq(docx[:<span class="dv">2</span>], <span class="st">b'PK'</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>doc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p>File(1Zw7t7gHN1qW2zOBHYo-lUjB2Ezmj5FbzkPlaZVSPX7U: <a href="https://docs.google.com/document/d/1Zw7t7gHN1qW2zOBHYo-lUjB2Ezmj5FbzkPlaZVSPX7U/edit?usp=drivesdk" target="_blank">solvedrive test doc</a> (document, 1B) 2026-07-28T20:47:59.433Z)</p>
+</div>
+</div>
+<p><code>replace</code> updates a file’s content in place through <code>files.update_media</code> and returns the updated <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a>. Pass either a local <code>path</code> or <code>data</code> bytes. Regular files keep their existing <code>mimeType</code> and reject <code>mime=</code>. Google-native files convert the uploaded content into the existing document, so pass <code>mime=</code>, a <code>path</code> with a known extension, or <code>data</code> with a detectable binary format (such as an image or PDF). Calling <code>replace</code> on a folder raises <code>ValueError</code>.</p>
+<div id="372fd566" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.977197+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.979317+00:00&quot;,&quot;total&quot;:0.002121918000000278}}" data-execution_count="17">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L137" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.replace" class="level3">
+<h3 class="anchored" data-anchor-id="file.replace">File.replace</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> replace(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    path<span class="op">=</span><span class="va">None</span>, <span class="co"># Local file with the new content</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span><span class="va">None</span>, <span class="co"># New content bytes, as an alternative to `path`</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    mime<span class="op">=</span><span class="va">None</span>, <span class="co"># Input format for Google-native files (guessed from `path` or `data` if not given)</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Replace file content in place, returning the updated <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a></em></p>
+</section>
+</div>
+<div id="3b66584c" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>test_is(<span class="cf">await</span> f.replace(data<span class="op">=</span><span class="st">b'updated from solvedrive!'</span>), f)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="cf">await</span> f.download(), <span class="st">b'updated from solvedrive!'</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>test_is(<span class="cf">await</span> doc.replace(data<span class="op">=</span><span class="st">b'# Hello</span><span class="ch">\n\n</span><span class="st">Replaced via solvedrive.'</span>, mime<span class="op">=</span><span class="st">'text/markdown'</span>), doc)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>test_eq(doc.mimeType, <span class="st">'application/vnd.google-apps.document'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="folders" class="level3">
+<h3 class="anchored" data-anchor-id="folders">Folders</h3>
+<p>A folder is a file with the folder <code>mimeType</code>. It has no content, and “containment” is the child listing the folder in its <code>parents</code>. So <a href="https://answerDotAI.github.io/solvedrive/core.html#folder"><code>Folder</code></a> needs no new state: <code>ls</code> is a search scoped to <code>'&lt;id&gt;' in parents</code>, and <code>upload</code> drops files straight into it.</p>
+<div id="3512e103" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.980344+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.982614+00:00&quot;,&quot;total&quot;:0.00227216499999372}}" data-execution_count="19">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L176" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="folder.upload" class="level3">
+<h3 class="anchored" data-anchor-id="folder.upload">Folder.upload</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> upload(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    path<span class="op">=</span><span class="va">None</span>, <span class="co"># File to upload</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>, name<span class="op">=</span><span class="va">None</span>, <span class="co"># Name in Drive (defaults to `path`'s name)</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span><span class="va">None</span>, <span class="co"># Content bytes, as an alternative to `path`</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    mime<span class="op">=</span><span class="va">None</span>, <span class="co"># Content type (guessed from `path` or `name` if not given)</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Upload into this folder</em></p>
+</section>
+</div>
+<div id="db374937" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.982681+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.984514+00:00&quot;,&quot;total&quot;:0.0018340949999924305}}" data-execution_count="20">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L168" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="folder.ls" class="level3">
+<h3 class="anchored" data-anchor-id="folder.ls">Folder.ls</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> ls(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    q<span class="op">=</span><span class="va">None</span>, <span class="op">*</span>, max_results:<span class="bu">int</span><span class="op">=</span><span class="dv">20</span>, fields:<span class="bu">str</span><span class="op">=</span><span class="st">'id,name,mimeType,size,modifiedTime,parents,trashed,webViewLink'</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Search within this folder</em></p>
+</section>
+</div>
+<div id="a3b96848" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.984555+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.986270+00:00&quot;,&quot;total&quot;:0.0017169779999903767}}" data-execution_count="21">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L160" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="gdrive.create_folder" class="level3">
+<h3 class="anchored" data-anchor-id="gdrive.create_folder">GDrive.create_folder</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> create_folder(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    name, parent<span class="op">=</span><span class="va">None</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Create a folder, returning the new <a href="https://answerDotAI.github.io/solvedrive/core.html#folder"><code>Folder</code></a></em></p>
+</section>
+</div>
+<div id="1bdbf7d8" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>folder <span class="op">=</span> <span class="cf">await</span> gd.create_folder(<span class="st">'solvedrive tests'</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>f2 <span class="op">=</span> <span class="cf">await</span> folder.upload(data<span class="op">=</span><span class="st">b'nested file'</span>, name<span class="op">=</span><span class="st">'nested.txt'</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>kids <span class="op">=</span> <span class="cf">await</span> folder.ls()</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>test_eq(kids.attrgot(<span class="st">'id'</span>), [f2.<span class="bu">id</span>])</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>kids</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>id</th>
+<th>name</th>
+<th>type</th>
+<th>size</th>
+<th>modified</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1xCTlhKINFqfg1K_t-ihwBuLDoIS346cC</td>
+<td><a href="https://drive.google.com/file/d/1xCTlhKINFqfg1K_t-ihwBuLDoIS346cC/view?usp=drivesdk" target="_blank">nested.txt</a></td>
+<td>text/plain</td>
+<td>11B</td>
+<td>2026-07-28</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="drives" class="level3">
+<h3 class="anchored" data-anchor-id="drives">Drives</h3>
+<p>Files live in a <strong>drive</strong>: your personal My Drive, or a shared drive. A shared drive belongs to an organization rather than a person. Members hold one role each on the whole drive (<code>organizer</code>, <code>fileOrganizer</code>, <code>writer</code>, <code>commenter</code>, or <code>reader</code>), files have no owner, and the drive survives any member leaving. <a href="https://answerDotAI.github.io/solvedrive/core.html#drive"><code>Drive</code></a> wraps both kinds. My Drive is a synthetic entry, since the API models only shared drives as <code>drives</code> resources and addresses My Drive by the alias <code>root</code>. Every file method sends <code>supportsAllDrives</code>, so a <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a> works the same wherever it lives.</p>
+<div id="ef7aea12" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.988327+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.990047+00:00&quot;,&quot;total&quot;:0.0017223770000072136}}" data-execution_count="23">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L213" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="gdrive.list_drives" class="level3">
+<h3 class="anchored" data-anchor-id="gdrive.list_drives">GDrive.list_drives</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> list_drives(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    fields:<span class="bu">str</span><span class="op">=</span><span class="st">'id,name,capabilities'</span>, <span class="op">**</span>kwargs</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Your drives: My Drive first, then every shared drive you’re a member of</em></p>
+</section>
+</div>
+<div id="1f72d339" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.990112+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.992116+00:00&quot;,&quot;total&quot;:0.0020064039999994066}}" data-execution_count="24">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L209" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="drives-1" class="level3">
+<h3 class="anchored" data-anchor-id="drives-1">Drives</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> Drives(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    items<span class="op">=</span><span class="va">None</span>, <span class="co"># Initial item, iterable, or `None` (empty `L`); strings, bytes, dicts, arrays, and tensors stay single items unless `use_list=True`</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>rest, <span class="co"># Additional positional items, e.g. `L(1, 2, 3)`</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    use_list:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>, <span class="co"># `True` forces `list(items)`; `False` wraps scalars/strings/dicts as 1 item; `None` keeps array/DataFrame in place</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    match<span class="op">=</span><span class="va">None</span>, <span class="co"># Replicate a 1-item `L` to `len(match)`, or assert lengths match</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Behaves like a list of <code>items</code> but can also index with list of indices or masks</em></p>
+</section>
+</div>
+<div id="3fe80265" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.992179+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.993688+00:00&quot;,&quot;total&quot;:0.00151033699999914}}" data-execution_count="25">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L196" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="drive" class="level3">
+<h3 class="anchored" data-anchor-id="drive">Drive</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> Drive(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    client, d</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em><code>dict</code> subclass that also provides access to keys as attrs, and has a pretty markdown repr</em></p>
+</section>
+</div>
+<p><code>list_drives</code> returns a <a href="https://answerDotAI.github.io/solvedrive/core.html#drives"><code>Drives</code></a> table, with each name linking to the drive. This notebook creates a shared drive to work with, and filters the listing to its own artifacts. Drive changes propagate with a small delay, so these examples poll until fresh items appear:</p>
+<div id="d7d4f30e" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>td <span class="op">=</span> Drive(gd, <span class="cf">await</span> gd.drives.create(request_id<span class="op">=</span>uuid4().<span class="bu">hex</span>, name<span class="op">=</span><span class="st">'solvedrive test drive'</span>, fields<span class="op">=</span>DRIVE_FIELDS))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> td.<span class="bu">id</span> <span class="kw">not</span> <span class="kw">in</span> (ds <span class="op">:=</span> <span class="cf">await</span> gd.list_drives()).attrgot(<span class="st">'id'</span>): <span class="cf">await</span> asyncio.sleep(<span class="dv">1</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>ds.<span class="bu">filter</span>(<span class="kw">lambda</span> d: d.<span class="bu">id</span> <span class="kw">in</span> (<span class="st">'root'</span>, td.<span class="bu">id</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>id</th>
+<th>name</th>
+<th>role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>root</td>
+<td><a href="https://drive.google.com/drive/my-drive" target="_blank">My Drive</a></td>
+<td>owner</td>
+</tr>
+<tr class="even">
+<td>0ABboJZVW3csyUk9PVA</td>
+<td><a href="https://drive.google.com/drive/folders/0ABboJZVW3csyUk9PVA" target="_blank">solvedrive test drive</a></td>
+<td>organizer</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="77d9443a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.994470+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:44.995923+00:00&quot;,&quot;total&quot;:0.0014550130000117178}}" data-execution_count="27">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L228" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="drive.root" class="level3">
+<h3 class="anchored" data-anchor-id="drive.root">Drive.root</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> root():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>The drive’s root <a href="https://answerDotAI.github.io/solvedrive/core.html#folder"><code>Folder</code></a></em></p>
+</section>
+</div>
+<div id="318373ed" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:44.995995+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.001759+00:00&quot;,&quot;total&quot;:0.005765594999999735}}" data-execution_count="28">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L222" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="drive.search_files" class="level3">
+<h3 class="anchored" data-anchor-id="drive.search_files">Drive.search_files</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> search_files(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    q<span class="op">=</span><span class="va">None</span>, <span class="op">*</span>, max_results:<span class="bu">int</span><span class="op">=</span><span class="dv">20</span>, fields:<span class="bu">str</span><span class="op">=</span><span class="st">'id,name,mimeType,size,modifiedTime,parents,trashed,webViewLink'</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Search within this drive</em></p>
+</section>
+</div>
+<p>A drive’s <code>root</code> is an ordinary <a href="https://answerDotAI.github.io/solvedrive/core.html#folder"><code>Folder</code></a> (the API names every shared drive’s root folder “Drive”), so uploading into and listing a shared drive works like any folder. <code>search_files</code> on a <a href="https://answerDotAI.github.io/solvedrive/core.html#drive"><code>Drive</code></a> scopes to that drive. On My Drive it searches the <code>user</code> corpus, which also includes files shared directly with you, since the API offers no My-Drive-only scope.</p>
+<div id="0f1289f8" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>tr <span class="op">=</span> <span class="cf">await</span> td.root</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>f3 <span class="op">=</span> <span class="cf">await</span> tr.upload(data<span class="op">=</span><span class="st">b'shared drive file'</span>, name<span class="op">=</span><span class="st">'solvedrive_shared.txt'</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="kw">not</span> (fs3 <span class="op">:=</span> <span class="cf">await</span> td.search_files(<span class="st">'trashed=false'</span>)): <span class="cf">await</span> asyncio.sleep(<span class="dv">1</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>test_eq(fs3.attrgot(<span class="st">'id'</span>), [f3.<span class="bu">id</span>])</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> f3.<span class="bu">id</span> <span class="kw">in</span> (<span class="cf">await</span> gd.search_files(<span class="st">"name = 'solvedrive_shared.txt'"</span>)).attrgot(<span class="st">'id'</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>tr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p>Folder(0ABboJZVW3csyUk9PVA: <a href="https://drive.google.com/drive/folders/0ABboJZVW3csyUk9PVA" target="_blank">Drive</a> (folder) 2026-07-28T20:49:31.965Z)</p>
+</div>
+</div>
+</section>
+<section id="organizing" class="level3">
+<h3 class="anchored" data-anchor-id="organizing">Organizing</h3>
+<p>Renaming is a metadata update; moving updates <code>parents</code> (<code>add_parents</code>/<code>remove_parents</code> in one call); copying is server-side, so no bytes travel through your machine. Each returns the updated (or new) <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a>.</p>
+<div id="cc0e17d0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.003484+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.005499+00:00&quot;,&quot;total&quot;:0.002016609999998309}}" data-execution_count="30">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L247" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.copy" class="level3">
+<h3 class="anchored" data-anchor-id="file.copy">File.copy</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> copy(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="va">None</span>, folder<span class="op">=</span><span class="va">None</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Server-side copy, optionally renamed into <code>folder</code>; returns the new <a href="https://answerDotAI.github.io/solvedrive/core.html#file"><code>File</code></a></em></p>
+</section>
+</div>
+<div id="33dfe660" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.005558+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.007131+00:00&quot;,&quot;total&quot;:0.00157497399999329}}" data-execution_count="31">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L240" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.move" class="level3">
+<h3 class="anchored" data-anchor-id="file.move">File.move</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> move(</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    folder</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Move into <code>folder</code> (a <a href="https://answerDotAI.github.io/solvedrive/core.html#folder"><code>Folder</code></a> or folder id)</em></p>
+</section>
+</div>
+<div id="38ba7fb4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.007187+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.008714+00:00&quot;,&quot;total&quot;:0.0015293750000040518}}" data-execution_count="32">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L234" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.rename" class="level3">
+<h3 class="anchored" data-anchor-id="file.rename">File.rename</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> rename(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    name</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Rename to <code>name</code></em></p>
+</section>
+</div>
+<div id="eeefe112" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>test_is(<span class="cf">await</span> f.rename(<span class="st">'solvedrive_renamed.txt'</span>), f)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>test_is(<span class="cf">await</span> f.move(folder), f)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>test_eq(f.name, <span class="st">'solvedrive_renamed.txt'</span>)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>test_eq(f.parents, [folder.<span class="bu">id</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="8c18a8b9" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> <span class="cf">await</span> f.copy(name<span class="op">=</span><span class="st">'solvedrive_copy.txt'</span>, folder<span class="op">=</span>folder)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="cf">await</span> c.download(), <span class="cf">await</span> f.download())</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>c</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p>File(10QoXi2JBENQzwBQblYQ1lYQRFxKS2jVl: <a href="https://drive.google.com/file/d/10QoXi2JBENQzwBQblYQ1lYQRFxKS2jVl/view?usp=drivesdk" target="_blank">solvedrive_copy.txt</a> (text/plain, 22B) 2026-07-28T20:50:46.132Z)</p>
+</div>
+</div>
+</section>
+<section id="trash-and-deleting" class="level3">
+<h3 class="anchored" data-anchor-id="trash-and-deleting">Trash and deleting</h3>
+<p>Drive treats trashing and deletion differently. Trashing flips the <code>trashed</code> flag: the file stays (and still matches searches unless you filter <code>trashed=false</code>) until Drive purges it after 30 days, and <code>untrash</code> restores it. <code>delete</code> removes the file permanently and immediately, with no trash and no undo. Deleting a folder deletes everything inside it.</p>
+<div id="af28e274" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.009518+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.010985+00:00&quot;,&quot;total&quot;:0.0014697760000075277}}" data-execution_count="34">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L272" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.delete" class="level3">
+<h3 class="anchored" data-anchor-id="file.delete">File.delete</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> delete():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Delete permanently, skipping the trash</em></p>
+</section>
+</div>
+<div id="26495626" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.011054+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.012509+00:00&quot;,&quot;total&quot;:0.001457396999995808}}" data-execution_count="35">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L267" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.untrash" class="level3">
+<h3 class="anchored" data-anchor-id="file.untrash">File.untrash</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> untrash():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Restore from the trash</em></p>
+</section>
+</div>
+<div id="fc3a1806" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.012568+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.014017+00:00&quot;,&quot;total&quot;:0.001450797000003945}}" data-execution_count="36">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L261" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.trash" class="level3">
+<h3 class="anchored" data-anchor-id="file.trash">File.trash</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> trash():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Move to the trash (recoverable for 30 days)</em></p>
+</section>
+</div>
+<div id="5f73b40f" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>test_is(<span class="cf">await</span> c.trash(), c)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> c.trashed</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>test_is(<span class="cf">await</span> c.untrash(), c)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> c.trashed</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> c.delete()</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="cf">await</span> folder.ls(<span class="st">'name = "solvedrive_copy.txt"'</span>), [])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="batch-operations" class="level3">
+<h3 class="anchored" data-anchor-id="batch-operations">Batch operations</h3>
+<p>Operating on many files one request at a time is slow. <a href="https://answerDotAI.github.io/solvedrive/core.html#files"><code>Files</code></a> runs <code>refresh</code>, <code>trash</code>, <code>untrash</code>, and <code>delete</code> concurrently across the collection with bounded parallelism via <code>parallel_async</code>, so a search result can be acted on as a unit.</p>
+<div id="08c70bef" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.014830+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.016264+00:00&quot;,&quot;total&quot;:0.0014364050000068573}}" data-execution_count="38">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L301" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="files.delete" class="level3">
+<h3 class="anchored" data-anchor-id="files.delete">Files.delete</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> delete():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Delete all files permanently</em></p>
+</section>
+</div>
+<div id="0149ba86" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.016327+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.017820+00:00&quot;,&quot;total&quot;:0.0014943520000088029}}" data-execution_count="39">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L296" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="files.untrash" class="level3">
+<h3 class="anchored" data-anchor-id="files.untrash">Files.untrash</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> untrash():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Restore all files from the trash</em></p>
+</section>
+</div>
+<div id="95a930a5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.017905+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.020343+00:00&quot;,&quot;total&quot;:0.0024389259999963997}}" data-execution_count="40">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L290" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="files.trash" class="level3">
+<h3 class="anchored" data-anchor-id="files.trash">Files.trash</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> trash():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Move all files to the trash</em></p>
+</section>
+</div>
+<div id="2ae1d8a6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.020399+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.021767+00:00&quot;,&quot;total&quot;:0.0013705359999960365}}" data-execution_count="41">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L279" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="files.refresh" class="level3">
+<h3 class="anchored" data-anchor-id="files.refresh">Files.refresh</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> refresh(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    fields:<span class="bu">str</span><span class="op">=</span><span class="st">'id,name,mimeType,size,modifiedTime,parents,trashed,webViewLink'</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Re-fetch metadata for all files</em></p>
+</section>
+</div>
+<div id="a74b3ad0" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>ups <span class="op">=</span> <span class="cf">await</span> asyncio.gather(<span class="op">*</span>[folder.upload(data<span class="op">=</span><span class="ss">f'test </span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">'</span>.encode(), name<span class="op">=</span><span class="ss">f'batch_</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">.txt'</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)])</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> Files(ups)</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> fs.trash()</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>test_eq(fs.attrgot(<span class="st">'trashed'</span>), [<span class="va">True</span>]<span class="op">*</span><span class="dv">3</span>)</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> fs.untrash()</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>test_eq(fs.attrgot(<span class="st">'trashed'</span>), [<span class="va">False</span>]<span class="op">*</span><span class="dv">3</span>)</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> fs.delete()</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="cf">await</span> folder.ls(<span class="st">"name contains 'batch_'"</span>), [])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sharing" class="level3">
+<h3 class="anchored" data-anchor-id="sharing">Sharing</h3>
+<p>Access is a list of <strong>permissions</strong> on a file: each grants a <code>role</code> (<code>reader</code>, <code>commenter</code>, <code>writer</code>, or <code>owner</code>) to a grantee <code>type</code> (<code>user</code>, <code>group</code>, <code>domain</code>, or <code>anyone</code>). <code>share</code> grants to an email, or to anyone-with-the-link when no email is given, after which <code>webViewLink</code> is shareable.</p>
+<div id="f0ff9754" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.022777+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.024331+00:00&quot;,&quot;total&quot;:0.0015564560000029815}}" data-execution_count="43">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L326" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.unshare" class="level3">
+<h3 class="anchored" data-anchor-id="file.unshare">File.unshare</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> unshare(</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>    permission_id</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Revoke a permission by id</em></p>
+</section>
+</div>
+<div id="d9c56158" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.024387+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.025775+00:00&quot;,&quot;total&quot;:0.0013892139999995834}}" data-execution_count="44">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L321" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.permissions" class="level3">
+<h3 class="anchored" data-anchor-id="file.permissions">File.permissions</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> permissions():</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</div>
+<div id="54ab6f47" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T14:28:45.025828+00:00&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T14:28:45.027537+00:00&quot;,&quot;total&quot;:0.001711579999991386}}" data-execution_count="45">
+<hr>
+<p><a href="https://github.com/answerDotAI/solvedrive/blob/main/solvedrive/core.py#L308" target="_blank" style="float:right; font-size:smaller">source</a></p>
+<section id="file.share" class="level3">
+<h3 class="anchored" data-anchor-id="file.share">File.share</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> share(</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    email<span class="op">=</span><span class="va">None</span>, <span class="co"># User or group to share with (anyone-with-the-link if None)</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    role:<span class="bu">str</span><span class="op">=</span><span class="st">'reader'</span>, <span class="co"># 'reader', 'commenter', 'writer', or 'owner'</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    notify:<span class="bu">bool</span><span class="op">=</span><span class="va">False</span>, <span class="co"># Send the grantee a notification email?</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Grant access, returning the new permission</em></p>
+</section>
+</div>
+<div id="b4dda597" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="cf">await</span> f.share()</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>test_eq(p.<span class="bu">type</span>, <span class="st">'anyone'</span>)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>test_eq(p.role, <span class="st">'reader'</span>)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> f.permissions</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>[{'id': 'anyoneWithLink', 'type': 'anyone', 'role': 'reader'}, {'id': '12635610242443046038', 'type': 'user', 'emailAddress': 'nc@answer.ai', 'role': 'owner'}]</code></pre>
+</div>
+</div>
+<div id="bbf7016d" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> f.unshare(p.<span class="bu">id</span>)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>test_eq(<span class="bu">len</span>(<span class="cf">await</span> f.permissions), <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Finally, clean up everything this notebook created (deleting a folder deletes its contents; a shared drive must be emptied before deletion):</p>
+<div id="47bfcd14" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> folder.delete()</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> doc.delete()</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> (<span class="cf">await</span> td.search_files()).delete()</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> gd.drives.delete(drive_id<span class="op">=</span>td.<span class="bu">id</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/answerDotAI\.github\.io\/solvedrive");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/answerDotAI/solvedrive/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
