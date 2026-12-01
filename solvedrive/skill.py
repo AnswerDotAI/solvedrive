@@ -1,4 +1,4 @@
-"""Load this skill when an agent needs to search, download, and upload Google Drive files using solvedrive. It covers connecting to Drive, searching across My Drive and shared drives with Drive's query syntax, downloading file content and exporting Google Docs, and uploading, renaming, moving, and copying files and creating folders. Trash, deletion, and sharing are documented for reference but are not enabled by default.
+"""Load this skill when an agent needs to search, download, upload, and update Google Drive files using solvedrive. It covers connecting to Drive, searching across My Drive and shared drives with Drive's query syntax, downloading file content and exporting Google Docs, replacing file content in place, and uploading, renaming, moving, and copying files and creating folders. Trash, deletion, and sharing are documented for reference but are not enabled by default.
 
 Connections use the `GDrive` client, constructed from gclientid credentials: `creds = await oauth_creds(account='me@example.com')`, then `gd = GDrive(creds)`. `oauth_creds` is gclientid's function, re-exported by fastgws. Do not pass `scopes`. gclientid fixes a token's scopes when the account is authorized, and every gclientid preset that includes Drive grants full access (`https://www.googleapis.com/auth/drive`). The allow list at the end of this module, not the token, decides which operations an agent may call. `await gd.about()` returns the signed-in account, with the address on its `email` attribute.
 
@@ -11,7 +11,7 @@ Everything in Drive is a **file**: documents, images, even folders (a folder is 
 
 - **GDrive**: the signed-in account, holding auth, `about`, `upload`, `create_folder`, cross-drive `search_files`, and `list_drives`.
 - **Drive**: one drive, either My Drive (id `root`) or a shared drive. It reports your `role`, fetches its `root` folder, and scopes `search_files` to its contents.
-- **File**: id plus metadata, with content accessed via `download`. The API returns partial resources, so a `File` carries our default fields (`name`, `mimeType`, `size`, `modifiedTime`, `parents`, `trashed`, `webViewLink`); anything else needs `fields=` at search time or `await f.refresh(fields=...)`.
+- **File**: id plus metadata, with content accessed via `download` and updated via `replace`. The API returns partial resources, so a `File` carries our default fields (`name`, `mimeType`, `size`, `modifiedTime`, `parents`, `trashed`, `webViewLink`); anything else needs `fields=` at search time or `await f.refresh(fields=...)`.
 - **Folder**: a `File` subclass adding `ls` and `upload` into itself.
 - **Files** and **Drives**: collections of the above with table reprs; `Files` adds batch operations.
 
@@ -45,12 +45,18 @@ Search is keyword-driven and is not proof of absence. If a query comes back empt
 
 # Uploading and folders
 
-`upload` sends a local path (or bytes plus a `name`) to Drive, returning the new `File`. The content type is guessed from the name unless `mime=` is given, and `folder=` targets a destination (default: My Drive root). A path streams from disk, so file size is limited only by Drive itself.
+`upload` sends a local path (or bytes plus a `name`) to Drive, returning the new `File`. Content type is guessed from `path` or `name` unless `mime=` is given, and `folder=` targets a destination (default: My Drive root). Content is read into memory and sent in one request, so available memory caps upload size.
 
     f = await gd.upload('report.pdf', folder=folder)
     f = await gd.upload(data=b'...', name='notes.txt')
 
 `await gd.create_folder(name, parent=None)` makes a folder, and `await folder.upload(...)` drops files straight into one. Drive allows duplicate names, so uploading twice makes two files rather than overwriting.
+
+To update a file in place instead of creating a duplicate, `await f.replace(path=...)` or `await f.replace(data=b'...')` keeps the file's id and returns the updated `File`. Regular files keep `self.mimeType` and reject `mime=`. Google-native files import the uploaded content into the existing doc: pass `mime=`, a `path` with a known extension, or `data` with a detectable binary format (image or PDF). Folders raise `ValueError`.
+
+    await f.replace('report_v2.pdf')
+    await f.replace(data=b'updated notes')
+    await doc.replace(data=b'# Title', mime='text/markdown')
 
 # Drives
 
@@ -58,7 +64,7 @@ Search is keyword-driven and is not proof of absence. If a query comes back empt
 
 # Organizing
 
-`await f.rename(name)` renames; `await f.move(folder)` reparents; `await f.copy(name=None, folder=None)` is a server-side copy returning the new `File` (no bytes travel through your machine). Like `upload`, these are write operations enabled by default: they create or reorganize, but never destroy content. Only destructive operations (trash, deletion, sharing) are disabled by default.
+`await f.rename(name)` renames; `await f.move(folder)` reparents; both update and return `f`. `await f.copy(name=None, folder=None)` copies server-side and returns the new `File`. Like `upload` and `replace`, these writes are enabled by default (`replace` overwrites in place; Drive keeps revision/version history). Trash, permanent deletion, and sharing are disabled by default.
 
 # Trash and deleting (not enabled by default)
 
@@ -93,4 +99,4 @@ from fastgws.auth import oauth_creds
 __all__ = ['GDrive', 'Drive', 'File', 'Folder', 'Files', 'Drives', 'oauth_creds']
 
 allow({GDrive: ['__init__', 'about', 'search_files', 'upload', 'create_folder', 'list_drives'], Drive: ['search_files'],
-    File: ['refresh', 'fetch', 'download', 'rename', 'move', 'copy'], Folder: ['ls', 'upload'], Files: ['refresh']})
+    File: ['refresh', 'fetch', 'download', 'replace', 'rename', 'move', 'copy'], Folder: ['ls', 'upload'], Files: ['refresh']})

@@ -12,7 +12,7 @@ from fastcore.all import *
 from fastgws import Drive as FGWSDrive
 from fastgws.auth import *
 
-import sys
+import mimetypes
 
 # %% ../nbs/00_core.ipynb #f4e588b0
 FIELDS = 'id,name,mimeType,size,modifiedTime,parents,trashed,webViewLink'
@@ -61,7 +61,7 @@ class File(AttrDict):
         return self
 
     @classmethod
-    async def fetch(cls, client, id): return await cls(client, dict(id=id)).refresh()
+    async def fetch(cls, client, id): return _mk_file(client, await client.files.get(file_id=id, fields=FIELDS, supports_all_drives=True))
 
 class Folder(File): pass
 
@@ -77,14 +77,18 @@ async def upload(self:GDrive,
     path=None,   # File to upload
     name=None,   # Name in Drive (defaults to `path`'s name)
     data=None,   # Content bytes, as an alternative to `path`
-    mime=None,   # Content type (guessed from `name` if not given)
+    mime=None,   # Content type (guessed from `path` or `name` if not given)
     folder=None, # Destination `Folder` or folder id (default: My Drive root)
 ):
     "Upload a file to Drive, returning the new `File`"
-    if path: name = name or Path(path).name
+    if (path is None) == (data is None): raise ValueError('Pass exactly one of `path` or `data`')
+    if path is not None:
+        path = Path(path).expanduser()
+        name = name or path.name
     meta = dict(name=name)
     if folder: meta['parents'] = [_fid(folder)]
-    r = await self.api.files.upload(media=path or data, media_type=mime, fields=FIELDS, supports_all_drives=True, **meta)
+    media = path if path is not None else data
+    r = await self.api.files.upload(media=media, media_type=mime, fields=FIELDS, supports_all_drives=True, **meta)
     return _mk_file(self, r)
 
 # %% ../nbs/00_core.ipynb #d7fe7a99
@@ -94,10 +98,6 @@ def _file_row(f):
 
 _file_hdr = '| id | name | type | size | modified |\n|-|-|-|-|-|\n'
 class Files(L):
-    def __init__(self, d, *rest, client=None, **kwargs):
-        super().__init__(d, *rest, **kwargs)
-        self._client = client
-
     def _repr_markdown_(self): return _file_hdr + '\n'.join(self.map(_file_row))
 
 @patch
@@ -105,7 +105,7 @@ async def search_files(self:GDrive, q=None, max_results=20, fields=FIELDS, **kwa
     "Search every drive you can see: My Drive, files shared with you, and all shared drives"
     kwargs = dict(corpora='allDrives', include_items_from_all_drives=True, supports_all_drives=True) | kwargs
     r = await self.api.files.list(q=q, page_size=max_results, fields=f'files({fields})', **kwargs)
-    return Files(L(r.get('files') or []).map(lambda o: _mk_file(self, o)), client=self)
+    return Files(L(r.get('files')).map(partial(_mk_file, self)))
 
 # %% ../nbs/00_core.ipynb #c5cc0e5e
 _exports = {'application/vnd.google-apps.document': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -119,6 +119,7 @@ async def download(self:File,
     mime=None, # Export format for Google-native files
 ):
     "File content as bytes; Google-native files are exported (docx/xlsx/pptx by default)"
+    if isinstance(self, Folder) or self.get('mimeType') == FOLDER_MIME: raise ValueError(f'Folders have no content to download: {self.name}')
     native = self.mimeType.startswith('application/vnd.google-apps')
     if not native:
         if mime: raise ValueError(f'`mime` is for exporting Google-native files; {self.name} is {self.mimeType}')
@@ -126,10 +127,33 @@ async def download(self:File,
     else: r = await self._client.files.export(file_id=self.id, mime_type=mime or _exports[self.mimeType], raw_=True)
     data = r.content
     if save:
-        p = Path(save)
+        p = Path(save).expanduser()
         if p.is_dir(): p = p/self.name
         p.write_bytes(data)
     return data
+
+# %% ../nbs/00_core.ipynb #9427ca0a
+@patch
+async def replace(self:File,
+    path=None, # Local file with the new content
+    data=None, # New content bytes, as an alternative to `path`
+    mime=None, # Input format for Google-native files (guessed from `path` or `data` if not given)
+):
+    "Replace file content in place, returning the updated `File`"
+    if isinstance(self, Folder) or self.get('mimeType') == FOLDER_MIME: raise ValueError(f'Folders have no content to replace: {self.name}')
+    if (path is None) == (data is None): raise ValueError('Pass exactly one of `path` or `data`')
+    if path is not None: path = Path(path).expanduser()
+    native = self.mimeType.startswith('application/vnd.google-apps')
+    if not native:
+        if mime: raise ValueError(f'`mime` is for importing Google-native files; {self.name} is {self.mimeType}')
+        ctype = self.mimeType
+    else:
+        ctype = mime or (mimetypes.guess_type(path, strict=False)[0] if path is not None else detect_mime(data))
+        if not ctype: raise ValueError(f'Pass `mime` (or a `path` with a known extension) to replace Google-native file {self.name}')
+    media = path if path is not None else data
+    self.update(await self._client.files.update_media(file_id=self.id, media=media, media_type=ctype,
+        fields=FIELDS, supports_all_drives=True))
+    return self
 
 # %% ../nbs/00_core.ipynb #52081533
 @patch
@@ -140,6 +164,7 @@ async def create_folder(self:GDrive, name, parent=None):
     return Folder(self, await self.api.files.create(**meta))
 
 @patch
+@delegates(GDrive.search_files)
 async def ls(self:Folder, q=None, **kwargs):
     "Search within this folder"
     qs = f"'{self.id}' in parents and trashed=false"
@@ -147,7 +172,7 @@ async def ls(self:Folder, q=None, **kwargs):
     return await self._client.search_files(qs, **kwargs)
 
 @patch
-@delegates(GDrive.upload)
+@delegates(GDrive.upload, but=['folder'])
 async def upload(self:Folder, path=None, **kwargs):
     "Upload into this folder"
     return await self._client.upload(path, folder=self, **kwargs)
@@ -182,10 +207,6 @@ class Drive(AttrDict):
 def _drive_row(d): return f'| {d.id} | {_dlink(d)} | {d.role} |'
 _drive_hdr = '| id | name | role |\n|-|-|-|\n'
 class Drives(L):
-    def __init__(self, d, *rest, client=None, **kwargs):
-        super().__init__(d, *rest, **kwargs)
-        self._client = client
-
     def _repr_markdown_(self): return _drive_hdr + '\n'.join(self.map(_drive_row))
 
 @patch
@@ -193,10 +214,11 @@ async def list_drives(self:GDrive, fields=DRIVE_FIELDS, **kwargs):
     "Your drives: My Drive first, then every shared drive you're a member of"
     r = await self.api.drives.list(fields=f'drives({fields})', **kwargs)
     ds = [dict(id='root', name='My Drive')] + list(r.get('drives') or [])
-    return Drives(L(ds).map(lambda o: Drive(self, o)), client=self)
+    return Drives(L(ds).map(partial(Drive, self)))
 
 # %% ../nbs/00_core.ipynb #fb7d6f57
 @patch
+@delegates(GDrive.search_files)
 async def search_files(self:Drive, q=None, **kwargs):
     "Search within this drive"
     scope = dict(corpora='user') if self.id=='root' else dict(corpora='drive', drive_id=self.id)
@@ -211,13 +233,15 @@ async def root(self:Drive):
 @patch
 async def rename(self:File, name):
     "Rename to `name`"
-    return self.update(await self._client.files.update(file_id=self.id, name=name, fields=FIELDS, supports_all_drives=True))
+    self.update(await self._client.files.update(file_id=self.id, name=name, fields=FIELDS, supports_all_drives=True))
+    return self
 
 @patch
 async def move(self:File, folder):
     "Move into `folder` (a `Folder` or folder id)"
-    return self.update(await self._client.files.update(file_id=self.id, add_parents=_fid(folder),
+    self.update(await self._client.files.update(file_id=self.id, add_parents=_fid(folder),
         remove_parents=','.join(self.get('parents') or []), fields=FIELDS, supports_all_drives=True))
+    return self
 
 @patch
 async def copy(self:File, name=None, folder=None):
@@ -230,7 +254,8 @@ async def copy(self:File, name=None, folder=None):
 # %% ../nbs/00_core.ipynb #01e0b545
 @patch
 async def _set_trashed(self:File, trashed):
-    return self.update(await self._client.files.update(file_id=self.id, trashed=trashed, fields=FIELDS, supports_all_drives=True))
+    self.update(await self._client.files.update(file_id=self.id, trashed=trashed, fields=FIELDS, supports_all_drives=True))
+    return self
 
 @patch
 async def trash(self:File):

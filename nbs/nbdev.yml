@@ -1,9 +1,12 @@
 project:
   output-dir: _docs
-
 website:
-  title: "solvedrive"
-  site-url: "https://answerDotAI.github.io/solvedrive"
-  description: ""
+  title: solvedrive
+  site-url: https://answerDotAI.github.io/solvedrive
+  description: Google Drive client built on the Drive API
   repo-branch: main
-  repo-url: "https://github.com/answerDotAI/solvedrive"
+  repo-url: https://github.com/answerDotAI/solvedrive
+format-links:
+- html
+- format: commonmark
+  text: Markdown
