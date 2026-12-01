@@ -2,6 +2,22 @@
 
 <!-- do not remove -->
 
+## 0.1.1
+
+### New Features
+
+- Add File.replace, fix mutator returns, and update skill docs ([#10](https://github.com/AnswerDotAI/solvedrive/issues/10))
+- Remove scopes ([#9](https://github.com/AnswerDotAI/solvedrive/pull/9)), thanks to [@ncoop57](https://github.com/ncoop57)
+- Replace batched `Files` operations with `parallel_async`; declare `fastaudit_import_allow` ([#6](https://github.com/AnswerDotAI/solvedrive/pull/6)), thanks to [@ncoop57](https://github.com/ncoop57)
+- Drop the OAuth functions from `allow`; fastgws applies it at definition ([#5](https://github.com/AnswerDotAI/solvedrive/pull/5)), thanks to [@ncoop57](https://github.com/ncoop57)
+- Enable rename/move/copy by default ([#3](https://github.com/AnswerDotAI/solvedrive/pull/3)), thanks to [@ncoop57](https://github.com/ncoop57)
+- Refactor GDrive to accept creds directly via fastgws auth ([#2](https://github.com/AnswerDotAI/solvedrive/pull/2)), thanks to [@ncoop57](https://github.com/ncoop57)
+
+### Bugs Squashed
+
+- Remove fastspec dependency and update API param to raw_ ([#4](https://github.com/AnswerDotAI/solvedrive/pull/4)), thanks to [@ncoop57](https://github.com/ncoop57)
+
+
 ## 0.1.0
 
 ### New Features
