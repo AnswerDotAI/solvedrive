@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.2
+
+### New Features
+
+- Paginate Drive list, search, and permissions via `op.pages()` and migrate to `fastship` ([#11](https://github.com/AnswerDotAI/solvedrive/pull/11)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.1
 
 ### New Features
