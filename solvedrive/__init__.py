@@ -1,7 +1,4 @@
 """Google Drive client built on the Drive API
 
-Modules:
+solvedrive is an async Python client for Google Drive. It wraps the Drive REST API in a few small classes (`GDrive`, `Drive`, `File`, `Folder`, and their collections), so you can upload and download files, search across My Drive and shared drives, export Google Docs, organize with folders, and share, all with plain method calls."""
 
-- `solvedrive.skill`: Load this skill when an agent needs to search, download, upload, and update Google Drive files using solvedrive. It covers connecting to Drive, searching across My Drive and shared drives with Drive's query syntax, downloading file content and exporting Google Docs, replacing file content in place, and uploading, renaming, moving, and copying files and creating folders. Trash, deletion, and sharing are documented for reference but are not enabled by default."""
-
-__version__ = "0.1.2"
