@@ -1,28 +1,24 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "solvedrive"
-dynamic = ["version"]
 description = "Google Drive client built on the Drive API"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
 authors = [{name = "Nathan Cooper", email = "nathanacooper@proton.me"}]
-keywords = ['nbdev']
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
 ]
-dependencies = ["fastcore>=2.2.6", "fastgws>=0.2.13"]
+dependencies = ["fastcore>=2.2.6", "fastgws>=0.2.22"]
+version = "0.1.2"
 
 [project.urls]
 Repository = "https://github.com/answerDotAI/solvedrive"
 Documentation = "https://answerDotAI.github.io/solvedrive/"
-
-[project.entry-points.nbdev]
-solvedrive = "solvedrive._modidx:d"
 
 [project.entry-points.pyskills]
 "solvedrive.skill" = "solvedrive.skill"
@@ -30,10 +26,11 @@ solvedrive = "solvedrive._modidx:d"
 [project.entry-points.fastaudit_import_allow]
 solvedrive = "solvedrive"
 
-[tool.setuptools.dynamic]
-version = {attr = "solvedrive.__version__"}
+[project.entry-points.fastship]
+solvedrive = "solvedrive._modidx:d"
 
 [tool.setuptools.packages.find]
 include = ["solvedrive"]
 
-[tool.nbdev]
+[tool.fastship]
+to-meta = ["export"]
