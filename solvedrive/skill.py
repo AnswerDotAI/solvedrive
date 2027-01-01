@@ -1,6 +1,6 @@
-"""Load this skill when an agent needs to search, download, upload, and update Google Drive files using solvedrive. It covers connecting to Drive, searching across My Drive and shared drives with Drive's query syntax, downloading file content and exporting Google Docs, replacing file content in place, and uploading, renaming, moving, and copying files and creating folders. Trash, deletion, and sharing are documented for reference but are not enabled by default.
+"""Load this skill when an agent needs to search, track changes, download, upload, and update Google Drive files using solvedrive. It covers connecting to Drive, searching across My Drive and shared drives with Drive's query syntax, downloading file content and exporting Google Docs, replacing file content in place, and uploading, renaming, moving, and copying files and creating folders. Trash, deletion, and sharing are documented for reference but are not enabled by default.
 
-Connections use the `GDrive` client, constructed from gclientid credentials: `creds = await oauth_creds(account='me@example.com')`, then `gd = GDrive(creds)`. `oauth_creds` is gclientid's function, re-exported by fastgws. Do not pass `scopes`. gclientid fixes a token's scopes when the account is authorized, and every gclientid preset that includes Drive grants full access (`https://www.googleapis.com/auth/drive`). The allow list at the end of this module, not the token, decides which operations an agent may call. `await gd.about()` returns the signed-in account, with the address on its `email` attribute.
+Connections use the `GDrive` client, constructed from gclientid credentials: `creds = await oauth_creds(account='me@example.com')`, then `gd = GDrive(creds)`. `oauth_creds` is gclientid's function, re-exported by fastgws. Omit `scopes` to use the account's existing grant. The built-in gclientid presets that include Drive request full access (`https://www.googleapis.com/auth/drive`), but custom grants can be narrower. `await gd.about()` returns the signed-in account, with the address on its `email` attribute.
 
 `oauth_creds` loads the token that gclientid stored for `account` under `~/.config/gclientid/`. When the token is missing or can no longer be refreshed, gclientid reads its stored `reauth` setting. With `reauth = true`, the default on a machine where `gclientid` provisioned the client, it runs `gclientid-auth` in the configured browser and waits for the user to approve. Otherwise it raises `ValueError` naming the `gclientid-auth` command. Show that command to the user and ask them to run it. Pass `reauth=False` to force the error instead of a browser flow.
 
@@ -13,11 +13,11 @@ Everything in Drive is a **file**: documents, images, even folders (a folder is 
 - **Drive**: one drive, either My Drive (id `root`) or a shared drive. It reports your `role`, fetches its `root` folder, and scopes `search_files` to its contents.
 - **File**: id plus metadata, with content accessed via `download` and updated via `replace`. The API returns partial resources, so a `File` carries our default fields (`name`, `mimeType`, `size`, `modifiedTime`, `parents`, `trashed`, `webViewLink`); anything else needs `fields=` at search time or `await f.refresh(fields=...)`.
 - **Folder**: a `File` subclass adding `ls` and `upload` into itself.
-- **Files** and **Drives**: collections of the above with table reprs; `Files` adds batch operations.
+- **Files** and **Drives**: collections with table reprs; `Files` adds batch operations and folder sizes, `Drives` searches across selected drives.
 
 Reprs render file names as links opening the file in Drive, so include them when reporting results to the user.
 
-All solvedrive methods are async, so `await` them.
+`await` network methods except `search_files_iter` (use `async for`). `Files.du` works locally.
 
 # Searching
 
@@ -60,7 +60,13 @@ To update a file in place instead of creating a duplicate, `await f.replace(path
 
 # Drives
 
-`await gd.list_drives()` returns a `Drives` table: My Drive first (id `root`, role `owner`), then every shared drive you're a member of. A shared drive belongs to an organization rather than a person. Members hold one role each on the whole drive (`organizer`, `fileOrganizer`, `writer`, `commenter`, or `reader`), files have no owner, and `d.role` reports yours. `await d.root` is an ordinary `Folder`, so its `upload` and `ls` work inside a shared drive like anywhere else. Creating, deleting, and administering shared drives is not wrapped; the raw client (`gd.drives`) reaches those endpoints if the user asks for them.
+- `await gd.list_drives()`: `Drives` table, My Drive (`root`, role `owner`) then shared drives you belong to. `admin=True`: domain's shared drives only, requires Workspace admin rights. Listing a drive doesn't grant access to its contents.
+- Shared drives belong to an organization, not an individual. `d.role` infers your role from capabilities (`organizer`, `fileOrganizer`, `writer`, `commenter`, fallback `reader`), not direct membership. `await d.root` is a `Folder` with the usual `upload` and `ls`.
+- Manage shared drive memberships with `fastgws.admin.WorkspaceAdmin`. Creating and deleting drives still requires the raw client (`gd.drives`). Get explicit user approval before changing memberships or creating or deleting drives.
+- Select drives by any matching file: `ds = await drives.where_files(q)`. `await ds.search_files(q)` collects (Drive, Files) pairs. `async for drive, fs in ds.search_files_iter(q)` yields each drive as it finishes. Both include empty results. `max_results` is per drive.
+- Folder sizes: `fs = await d.search_files("trashed=false", max_results=None)` then `fs.du(depth=1)`. Keep folders in the results: aggregation walks returned parents only. Groups use IDs, not names. Shortcuts excluded; missing sizes counted separately.
+- Change tracking: save `token = await d.change_token()` before copying. `changes, next_token = await d.changes(token)` reads all pages. Save `next_token` for the same account and drive only after processing the changes.
+- Check `c.removed` before using `c.file` (a `File` or `Folder` when present). Loss of access and deletion both count as removal. Use `c.fileId` for file removals and `c.file.trashed` for trash. My Drive tracks its own hierarchy.
 
 # Organizing
 
@@ -80,15 +86,15 @@ A `Files` collection acts on every file it holds: `await fs.refresh()` re-fetche
 
 # Gotchas
 
-All solvedrive methods are async, so `await` them, including the `permissions` property (`await f.permissions`).
+Use `await f.permissions` for the async permissions property.
 
 The API returns partial resources: only the default fields are present unless asked for. An unexpectedly missing attribute usually means the field wasn't requested rather than empty. `await f.refresh(fields=...)` fills it in.
 
-`size` is a string, and is absent for folders and Google-native files.
+`size` is a byte count encoded as a string. Use it when present, including for Google-native files. A missing size is unknown, not zero.
 
 Searches match trashed files unless the query excludes them with `trashed=false`.
 
-The token always has full Drive access, so a permission error is not a scope problem. Methods outside this module's allow list are blocked by pyskills before any request is made.
+For permission failures, check the granted scopes. A custom gclientid grant may include only `drive.readonly` for Drive. Independently, pyskills blocks methods outside this module's allow list before any request is made.
 
 Changes propagate with a small delay: a fresh upload or drive can be missing from a listing or search for a moment, so retry briefly before concluding it's absent.
 """
@@ -98,5 +104,6 @@ from fastgws.auth import oauth_creds
 
 __all__ = ['GDrive', 'Drive', 'File', 'Folder', 'Files', 'Drives', 'oauth_creds']
 
-allow({GDrive: ['__init__', 'about', 'search_files', 'upload', 'create_folder', 'list_drives'], Drive: ['search_files'],
-    File: ['refresh', 'fetch', 'download', 'replace', 'rename', 'move', 'copy'], Folder: ['ls', 'upload'], Files: ['refresh']})
+allow({GDrive: ['__init__', 'about', 'search_files', 'upload', 'create_folder', 'list_drives'], Drive: ['search_files', 'change_token', 'changes'],
+    File: ['refresh', 'fetch', 'download', 'replace', 'rename', 'move', 'copy'], Folder: ['ls', 'upload'],
+    Files: ['refresh', 'du'], Drives: ['where_files', 'search_files', 'search_files_iter']})

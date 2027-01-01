@@ -216,10 +216,11 @@ class Drives(L):
     def _repr_markdown_(self): return _drive_hdr + '\n'.join(self.map(_drive_row))
 
 @patch
-async def list_drives(self:GDrive, fields=DRIVE_FIELDS, **kwargs):
-    "Your drives: My Drive first, then every shared drive you're a member of"
+async def list_drives(self:GDrive, fields=DRIVE_FIELDS, *, admin=False, **kwargs):
+    "List My Drive and memberships, or just the organization's shared drives with `admin=True`."
     kwargs = dict(page_size=100) | kwargs
-    ds = [dict(id='root', name='My Drive')]
+    if admin: kwargs['use_domain_admin_access'] = True
+    ds = [] if admin else [dict(id='root', name='My Drive')]
     fields = f'nextPageToken,drives({fields})'
     async for page in self.api.drives.list.pages(fields=fields, **kwargs): ds.extend(page.get('drives') or ())
     return Drives(L(ds).map(partial(Drive, self)))
@@ -236,6 +237,71 @@ async def search_files(self:Drive, q=None, **kwargs):
 async def root(self:Drive):
     "The drive's root `Folder`"
     return await Folder.fetch(self._client, self.id)
+
+# %% #40634f05
+@patch
+async def change_token(self:Drive):
+    "Get a starting token for future changes on this drive."
+    scope = {} if self.id=='root' else dict(drive_id=self.id, supports_all_drives=True)
+    return (await self._client.changes.get_start_page_token(**scope)).startPageToken
+
+# %% #e38ce753
+@patch
+async def changes(self:Drive, token, fields=FIELDS):
+    "Return (changes since `token`, next token) across all pages. `fields` selects file metadata."
+    scope = (dict(restrict_to_my_drive=True) if self.id=='root'
+        else dict(drive_id=self.id, supports_all_drives=True, include_items_from_all_drives=True))
+    fields = f'nextPageToken,newStartPageToken,changes(changeType,time,removed,driveId,fileId,file({fields}))'
+    changes = L()
+    async for page in self._client.changes.list.pages(page_token=token, page_size=1000, fields=fields, **scope):
+        for c in page.get('changes') or ():
+            if c.get('file'): c.file = _mk_file(self._client, c.file)
+            changes.append(c)
+    return changes,page.newStartPageToken
+
+# %% #5849fb0e
+@patch
+@delegates(GDrive.search_files)
+async def search_files_iter(self:Drives, q=None, **kwargs):
+    "Yield (Drive, Files) pairs as each search finishes. `max_results` applies per drive."
+    async for i,fs in parallel_async_gen(Drive.search_files, self, q, **kwargs): yield self[i],fs
+
+@patch
+@delegates(GDrive.search_files)
+async def search_files(self:Drives, q=None, **kwargs):
+    "Collect (Drive, Files) pairs in input order. `max_results` applies per drive."
+    return L(zip(self, await parallel_async(partial(Drive.search_files, q=q, **kwargs), self)))
+
+@patch
+async def where_files(self:Drives, q):
+    "Keep drives containing at least one match for Drive query `q`, in input order."
+    ids = {d.id async for d,fs in self.search_files_iter(q, max_results=1, fields='id') if fs}
+    return self.filter(lambda d: d.id in ids)
+
+# %% #6939979e
+@patch
+def du(self:Files, depth=1):
+    "File count, reported bytes (`size`) and number of unreported sizes (`unknown`) by folder, largest first."
+    if depth<0: raise ValueError("depth must be nonnegative")
+    folders = {f.id:f for f in self if isinstance(f, Folder)}
+    groups = {}
+    for f in self:
+        if isinstance(f, Folder) or f.mimeType=='application/vnd.google-apps.shortcut': continue
+        path = []
+        parent = nested_idx(f, 'parents', 0)
+        while parent in folders:
+            folder = folders[parent]
+            path.append(folder)
+            parent = nested_idx(folder, 'parents', 0)
+        path = path[::-1][:depth]
+        k = path[-1].id if path else parent if depth else None
+        if k not in groups:
+            groups[k] = AttrDict(id=k, path='/'.join(o.name for o in path) or '.', files=0, size=0, unknown=0)
+        group = groups[k]
+        group.files += 1
+        if f.get('size') is None: group.unknown += 1
+        else: group.size += int(f.size)
+    return L(groups.values()).sorted('size', reverse=True)
 
 # %% #859523ef
 @patch
