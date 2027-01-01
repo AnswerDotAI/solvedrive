@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.3
+
+### New Features
+
+- Add organization drive listing, per-drive change feeds, multi-drive file search, and local `Files.du` ([#12](https://github.com/AnswerDotAI/solvedrive/pull/12)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.2
 
 ### New Features
